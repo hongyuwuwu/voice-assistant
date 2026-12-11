@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>小秘语音助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f2;
+      --panel: #ffffff;
+      --text: #1e2721;
+      --muted: #68736c;
+      --line: #dfe5df;
+      --accent: #356859;
+      --accent-soft: #e4efe9;
+      --danger: #a8443a;
+      --shadow: 0 16px 48px rgba(30, 45, 35, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    .shell {
+      width: min(920px, calc(100% - 32px));
+      margin: 32px auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 5px; font-size: 22px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .status::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9aa39d;
+    }
+    .status[data-state="ready"]::before,
+    .status[data-state="listening"]::before { background: #4b8b70; }
+    .status[data-state="responding"]::before,
+    .status[data-state="connecting"]::before { background: #c28b37; }
+    .status[data-state="error"]::before { background: var(--danger); }
+    main { padding: 24px 26px 26px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .btn {
+      min-height: 40px;
+      padding: 8px 17px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .hint { min-height: 22px; margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .hint.error { color: var(--danger); }
+    .transcript {
+      height: min(52vh, 470px);
+      min-height: 280px;
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafbf9;
+      scroll-behavior: smooth;
+    }
+    .empty { margin: 80px 0; text-align: center; color: var(--muted); line-height: 1.8; }
+    .message { display: flex; margin: 0 0 15px; }
+    .message.user { justify-content: flex-end; }
+    .bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .message.user .bubble { background: var(--accent-soft); border-color: transparent; }
+    .message.system { justify-content: center; }
+    .message.system .bubble {
+      max-width: 96%;
+      padding: 6px 10px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .role { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; }
+    .composer { display: flex; gap: 10px; margin-top: 16px; }
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--text);
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--accent); }
+    details { margin-top: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    details summary { cursor: pointer; }
+    footer { padding: 0 26px 22px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    @media (max-width: 600px) {
+      .shell { width: 100%; margin: 0; min-height: 100vh; border: 0; border-radius: 0; }
+      header, main { padding-left: 17px; padding-right: 17px; }
+      header { align-items: flex-start; }
+      .transcript { height: 50vh; }
+      .bubble { max-width: 92%; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #171c19;
+        --panel: #202722;
+        --text: #e8eee9;
+        --muted: #a2afa6;
+        --line: #364039;
+        --accent: #77a993;
+        --accent-soft: #2d4136;
+        --danger: #e38a80;
+        --shadow: none;
+      }
+      .transcript { background: #1b211d; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>小秘语音助手</h1>
+        <p class="subtitle">Qwen-Audio-Realtime · Python WebSocket Demo</p>
+      </div>
+      <span id="status" class="status" data-state="idle" role="status" aria-live="polite">未连接</span>
+    </header>
+    <main>
+      <div class="controls">
+        <button id="startButton" class="btn btn-primary" type="button">开始对话</button>
+        <button id="stopButton" class="btn" type="button" disabled>结束</button>
+        <button id="interruptButton" class="btn" type="button" disabled>打断播报</button>
+        <button id="clearButton" class="btn" type="button">清空记录</button>
+      </div>
+      <p id="hint" class="hint">点击“开始对话”并允许使用麦克风。佩戴耳机可减少回声。</p>
+      <div id="transcript" class="transcript" aria-label="对话记录">
+        <p id="emptyState" class="empty">可以直接开口说话，也可以在下方输入文字。<br>语音与文字回复都会显示在这里。</p>
+      </div>
+      <form id="composer" class="composer">
+        <input id="textInput" type="text" maxlength="8000" autocomplete="off" placeholder="输入文字消息，回车发送" aria-label="文字消息">
+        <button id="sendButton" class="btn" type="submit" disabled>发送</button>
+      </form>
+      <details>
+        <summary>兼容性与使用提示</summary>
+          推荐最新版 Chrome、Edge 或 Firefox。麦克风只能在 localhost 或 HTTPS 页面中使用。
+          优先采用 AudioWorklet 采集音频，不支持时回退到 ScriptProcessor。
+          本 Demo 使用云端模型，音频会发送至阿里云百炼处理，并非本地离线识别。
+      </details>
+    </main>
+    <footer>长期 API Key 仅保存在 Python 服务端。默认只监听 127.0.0.1，请勿未加认证就暴露到公网。</footer>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
